@@ -13,5 +13,7 @@ services:
       NODE_ENV: production
       PORT: 3000
       DATABASE_URL: /data/cashflow.db
+      CASHFLOW_PASSWORD: ${CASHFLOW_PASSWORD:?Set CASHFLOW_PASSWORD in the Compose env}
+      AUTH_SECRET: ${AUTH_SECRET:-}
     volumes:
       - ./data:/data

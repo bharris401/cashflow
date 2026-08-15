@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm";
 
 import { getDb, initializeDatabase, persistDatabase } from "@/db";
 import { accounts, recurringItems, recurringItemSkips, transactions } from "@/db/schema";
+import { requireAuth } from "@/lib/auth";
 import { resolveItemStatus, type ForecastItem } from "@/lib/forecast";
 
 export type EntryFormMode = "recurring" | "entry";
@@ -65,6 +66,7 @@ async function skipRecurringOccurrence(recurringItemId: string, date: string) {
 }
 
 export async function createRecurringItem(item: Omit<ForecastItem, "id"> & { id?: string }) {
+  await requireAuth();
   await initializeDatabase();
 
   const nextId = item.id ?? `${item.name.toLowerCase().replace(/\s+/g, "-")}-${Date.now()}`;
@@ -95,6 +97,8 @@ export async function createTransactionEntry(input: {
   amount: number;
   date: string;
 }) {
+  await requireAuth();
+
   try {
     await initializeDatabase();
 
@@ -121,6 +125,8 @@ export async function createTransactionEntry(input: {
 }
 
 export async function createEntry(input: CreateEntryInput) {
+  await requireAuth();
+
   if (input.mode === "entry") {
     await createTransactionEntry({
       name: input.name,
@@ -144,6 +150,7 @@ export async function createEntry(input: CreateEntryInput) {
 }
 
 export async function getRecurringItems(): Promise<ForecastItem[]> {
+  await requireAuth();
   await initializeDatabase();
 
   const { db } = await getDb();
@@ -171,6 +178,7 @@ export async function getRecurringItems(): Promise<ForecastItem[]> {
 }
 
 export async function getTransactions(): Promise<ForecastItem[]> {
+  await requireAuth();
   await initializeDatabase();
 
   const { db } = await getDb();
@@ -196,6 +204,7 @@ export async function getAllItems(): Promise<ForecastItem[]> {
 }
 
 export async function getStartingBalance() {
+  await requireAuth();
   await initializeDatabase();
 
   const { db } = await getDb();
@@ -204,6 +213,7 @@ export async function getStartingBalance() {
 }
 
 export async function updateStartingBalance(formData: FormData) {
+  await requireAuth();
   await initializeDatabase();
 
   const currentBalance = Number(formData.get("currentBalance"));
@@ -234,6 +244,7 @@ export async function updateStartingBalance(formData: FormData) {
 }
 
 export async function updateForecastEntry(formData: FormData) {
+  await requireAuth();
   await initializeDatabase();
 
   const source = String(formData.get("source") ?? "");
@@ -307,6 +318,7 @@ export async function updateForecastEntry(formData: FormData) {
 }
 
 export async function deleteForecastEntry(formData: FormData) {
+  await requireAuth();
   await initializeDatabase();
 
   const source = String(formData.get("source") ?? "");
@@ -338,6 +350,7 @@ export async function deleteForecastEntry(formData: FormData) {
 }
 
 export async function markRecurringItemActual(formData: FormData) {
+  await requireAuth();
   await initializeDatabase();
 
   const id = String(formData.get("id") ?? "");

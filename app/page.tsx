@@ -1,11 +1,28 @@
 import { getAllItems, getStartingBalance } from "@/actions/recurring";
 import { EntryDialog } from "@/components/entry-dialog";
 import { ForecastDashboard } from "@/components/forecast-dashboard";
+import { LoginForm } from "@/components/login-form";
+import { LogoutButton } from "@/components/logout-button";
+import { isAuthConfigured, isAuthenticated } from "@/lib/auth";
 import { ShieldCheck } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
+  if (!isAuthConfigured()) {
+    return (
+      <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-4 py-8">
+        <div className="rounded-xl border border-orange-500/30 bg-orange-500/10 p-5 text-orange-100">
+          Set <code>CASHFLOW_PASSWORD</code> in the container environment before using this app.
+        </div>
+      </main>
+    );
+  }
+
+  if (!(await isAuthenticated())) {
+    return <LoginForm />;
+  }
+
   const [items, startingBalance] = await Promise.all([getAllItems(), getStartingBalance()]);
 
   return (
@@ -19,7 +36,10 @@ export default async function Home() {
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Cashflow Predictor</h1>
         </div>
 
-        <EntryDialog />
+        <div className="flex flex-wrap gap-2">
+          <EntryDialog />
+          <LogoutButton />
+        </div>
       </header>
 
       <ForecastDashboard initialItems={items} startingBalance={startingBalance} />

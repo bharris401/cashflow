@@ -38,6 +38,8 @@ docker compose up --build
 
 The app will run on port 3000 and persist SQLite data in the local `data` directory.
 
+Set `CASHFLOW_PASSWORD` in your Compose environment before starting the app. `AUTH_SECRET` is optional but recommended; use a long random value so login cookies stay signed independently from the password.
+
 ## Notes
 
 This is intentionally a single-user forecast tool. If needed later, login protection can be added in front of the app without redesigning the core data model.
