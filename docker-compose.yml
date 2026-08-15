@@ -1,0 +1,17 @@
+version: "3.9"
+
+services:
+  cashflow:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cashflow-predictor
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: /data/cashflow.db
+    volumes:
+      - ./data:/data

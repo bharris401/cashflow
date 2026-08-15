@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Cashflow Predictor
 
-## Getting Started
+A mobile-first cashflow forecasting app built with Next.js, Tailwind CSS, Drizzle ORM, SQLite, and Docker. The app focuses on forecasting balances and spending power rather than general budgeting.
 
-First, run the development server:
+## Features
+
+- Running balance projection over time
+- Manual one-off entries and recurring items
+- Estimated vs actual values for recurring expenses
+- Mobile-friendly, reusable dashboard components
+- Single-user SQLite database suitable for local or internal deployment
+- Docker-friendly container configuration for Unraid or similar hosts
+
+## Tech stack
+
+- Next.js App Router
+- TypeScript
+- Tailwind CSS
+- shadcn/ui-style reusable components
+- Lucide React icons
+- Drizzle ORM
+- SQLite
+
+## Local development
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+On Windows, use the direct Next CLI form in the scripts above to avoid npm/PowerShell argument parsing issues. The app should be available at http://127.0.0.1:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Docker
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+docker compose up --build
+```
 
-## Learn More
+The app will run on port 3000 and persist SQLite data in the local `data` directory.
 
-To learn more about Next.js, take a look at the following resources:
+## Notes
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This is intentionally a single-user forecast tool. If needed later, login protection can be added in front of the app without redesigning the core data model.
