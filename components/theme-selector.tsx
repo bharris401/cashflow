@@ -7,23 +7,22 @@ export function ThemeSelector({ initialTheme }: { initialTheme: "dark" | "light"
   const [theme, setTheme] = useState(initialTheme);
 
   return (
-    <label className="inline-flex items-center gap-2 rounded-md border border-ui-border bg-ui-input px-3 py-2 text-sm text-ui-text">
-      {theme === "dark" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-      <span className="sr-only">Color mode</span>
-      <select
-        aria-label="Color mode"
-        value={theme}
-        className="bg-ui-input text-ui-text outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+    <label className="label cursor-pointer gap-3 rounded-box border border-base-300 bg-base-100 px-3 py-2">
+      <Sun aria-hidden="true" className={`h-4 w-4 ${theme === "light" ? "text-primary" : "text-base-content/50"}`} />
+      <input
+        type="checkbox"
+        role="switch"
+        aria-label="Dark mode"
+        checked={theme === "dark"}
+        className="toggle toggle-primary toggle-sm"
         onChange={(event) => {
-          const nextTheme = event.target.value === "light" ? "light" : "dark";
+          const nextTheme = event.target.checked ? "dark" : "light";
           setTheme(nextTheme);
           document.documentElement.dataset.theme = nextTheme;
           document.cookie = `cashflow-theme=${nextTheme}; Path=/; Max-Age=31536000; SameSite=Lax`;
         }}
-      >
-        <option value="dark">Dark mode</option>
-        <option value="light">Day mode</option>
-      </select>
+      />
+      <Moon aria-hidden="true" className={`h-4 w-4 ${theme === "dark" ? "text-primary" : "text-base-content/50"}`} />
     </label>
   );
 }

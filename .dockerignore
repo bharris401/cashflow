@@ -13,3 +13,5 @@ coverage
 .agents
 .codex
 .aws
+
+.npm-cache

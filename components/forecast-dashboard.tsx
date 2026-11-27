@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { buildForecast, summarizeForecast, type ForecastEntry, type ForecastItem } from "@/lib/forecast";
 import { buildForecastDays, type ForecastDay } from "@/lib/forecast-days";
 import { DateScrollRegion } from "@/components/date-scroll-region";
-import { windowOpeningBalance } from "@/lib/forecast-window";
+import { forecastBalanceAnchor, windowOpeningBalance } from "@/lib/forecast-window";
 import { ForecastCalendar } from "@/components/forecast-calendar";
 import {
   Table2,
@@ -62,7 +62,7 @@ export function ForecastDashboard({
 
   const { forecast, forecastStart, forecastEnd, rangeLabel, summary, openingBalance, balanceDate } = useMemo(() => {
     const today = new Date();
-    const anchor = new Date(today.getFullYear(), today.getMonth(), 1, 12);
+    const anchor = new Date(`${forecastBalanceAnchor(initialItems, formatDate(new Date(today.getFullYear(), today.getMonth(), 1, 12)))}T12:00:00`);
     const start = view === "table"
       ? new Date(today.getFullYear(), today.getMonth(), today.getDate() - 4 + dayOffset, 12)
       : new Date(today.getFullYear(), today.getMonth() + monthOffset, 1, 12);
@@ -88,57 +88,41 @@ export function ForecastDashboard({
   return (
     <div className="space-y-6">
       <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-ui-secondary">Projected close</CardTitle>
-            <PiggyBank className="h-4 w-4 text-ui-accent" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(summary.closing)}</div>
-            <p className="text-xs text-ui-muted">At the end of the selected range</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-ui-secondary">Income</CardTitle>
-            <ArrowUpCircle className="h-4 w-4 text-ui-income" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(summary.income)}</div>
-            <p className="text-xs text-ui-muted">Forecasted inflow</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-ui-secondary">Expenses</CardTitle>
-            <ArrowDownCircle className="h-4 w-4 text-ui-expense" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(summary.expense)}</div>
-            <p className="text-xs text-ui-muted">Forecasted outflow</p>
-          </CardContent>
-        </Card>
+        {[
+          { title: "Projected close", value: summary.closing, description: "At the end of the selected range", Icon: PiggyBank, color: "text-ui-accent" },
+          { title: "Income", value: summary.income, description: "Forecasted inflow", Icon: ArrowUpCircle, color: "text-ui-income" },
+          { title: "Expenses", value: summary.expense, description: "Forecasted outflow", Icon: ArrowDownCircle, color: "text-ui-expense" },
+        ].map(({ title, value, description, Icon, color }) => (
+          <div key={title} className="stats border border-base-300 bg-base-100 shadow-sm">
+            <div className="stat min-w-0">
+              <div className={`stat-figure ${color}`}><Icon className="h-6 w-6" /></div>
+              <div className="stat-title">{title}</div>
+              <div className="stat-value text-2xl tabular-nums">{formatCurrency(value)}</div>
+              <div className="stat-desc whitespace-normal">{description}</div>
+            </div>
+          </div>
+        ))}
       </div>
 
       <Card>
         <CardHeader>
-          <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+          <div className="flex flex-col gap-4">
             <div>
               <CardTitle>Cashflow forecast</CardTitle>
               <CardDescription>
                 {formatDate(forecastStart)} to {formatDate(forecastEnd)}
               </CardDescription>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <div role="group" aria-label="Forecast view" className="flex gap-1 rounded-lg border border-ui-border p-1">
-                <Button type="button" size="sm" variant={view === "table" ? "secondary" : "ghost"} aria-pressed={view === "table"} onClick={() => setView("table")}><Table2 className="h-4 w-4" />Table</Button>
-                <Button type="button" size="sm" variant={view === "calendar" ? "secondary" : "ghost"} aria-pressed={view === "calendar"} onClick={() => setView("calendar")}><CalendarRange className="h-4 w-4" />Calendar</Button>
+            <div className="flex flex-wrap items-center gap-3 border-t border-ui-divider pt-4">
+              <div role="group" aria-label="Forecast view" className="join rounded-lg bg-ui-hover/50 p-1">
+                <Button type="button" size="sm" className="join-item" variant={view === "table" ? "default" : "ghost"} aria-pressed={view === "table"} onClick={() => setView("table")}><Table2 className="h-4 w-4" />Table</Button>
+                <Button type="button" size="sm" className="join-item" variant={view === "calendar" ? "default" : "ghost"} aria-pressed={view === "calendar"} onClick={() => setView("calendar")}><CalendarRange className="h-4 w-4" />Calendar</Button>
               </div>
+              <div role="group" aria-label="Date navigation" className="join order-last flex w-full items-center rounded-lg border border-ui-border bg-ui-input sm:order-none sm:w-auto">
               <Button
-                variant="secondary"
-                size="sm"
+                variant="ghost"
+                size="icon"
+                className="join-item shrink-0"
                 type="button"
                 title={view === "table" ? "Previous day" : "Previous month"}
                 aria-label={view === "table" ? "Previous day" : "Previous month"}
@@ -146,13 +130,14 @@ export function ForecastDashboard({
               >
                 <ChevronLeft className="h-4 w-4" />
               </Button>
-              <span className="inline-flex h-9 items-center gap-2 px-2 text-sm font-medium">
+              <span className="join-item flex min-w-0 flex-1 items-center justify-center gap-2 px-2 text-xs font-medium tabular-nums sm:text-sm">
                 <CalendarRange className="h-4 w-4" />
                 {rangeLabel}
               </span>
               <Button
-                variant="secondary"
-                size="sm"
+                variant="ghost"
+                size="icon"
+                className="join-item shrink-0"
                 type="button"
                 title={view === "table" ? "Next day" : "Next month"}
                 aria-label={view === "table" ? "Next day" : "Next month"}
@@ -160,6 +145,7 @@ export function ForecastDashboard({
               >
                 <ChevronRight className="h-4 w-4" />
               </Button>
+              </div>
               <select
                 value={horizonMonths}
                 onChange={(event) => setHorizonMonths(Number(event.target.value))}
@@ -196,10 +182,10 @@ export function ForecastDashboard({
           ))}
 
           {view === "table" && <div className="mb-3 overflow-x-auto rounded-md border border-ui-divider">
-            <table className="w-full text-sm"><tbody><StartingBalanceRow forecastStart={forecastStart} startingBalance={startingBalance} openingBalance={openingBalance} balanceDate={balanceDate} /></tbody></table>
+            <table className="table table-sm"><tbody><StartingBalanceRow forecastStart={forecastStart} startingBalance={startingBalance} openingBalance={openingBalance} balanceDate={balanceDate} /></tbody></table>
           </div>}
           {view === "calendar" ? <ForecastCalendar days={days} today={today} /> : <DateScrollRegion onShift={shiftDays}>
-            <table className="min-w-[980px] w-full border-collapse text-left text-sm">
+            <table className="table table-sm min-w-[980px]">
               <thead className="bg-ui-input text-xs uppercase tracking-wide text-ui-muted">
                 <tr>
                   <th className="border-b border-ui-divider px-3 py-3 font-medium">Date</th>
@@ -229,7 +215,7 @@ function DailyLedgerRow({ day, today }: { day: ForecastDay; today: string }) {
   const net = day.entries.reduce((sum, entry) => sum + (entry.type === "income" ? entry.amount : -entry.amount), 0);
   return <>
     <tr className={`${day.date < today ? "opacity-50" : !day.entries.length ? "opacity-70" : ""} ${day.date === today ? "bg-sky-500/10" : "bg-ui-input/30"}`}>
-      <td className="whitespace-nowrap px-3 py-3">{day.date}{day.date === today && <span className="ml-2 text-ui-accent">Today</span>}</td>
+      <td className="whitespace-nowrap px-3 py-3">{day.date}{day.date === today && <span className="badge badge-primary badge-soft badge-xs ml-2">Today</span>}</td>
       <td colSpan={4} className="px-3 py-3 text-ui-muted">{day.entries.length ? <span>{day.entries.length} transactions <span className="ml-2 text-xs">{day.entries.map((entry) => entry.name).join(", ")}</span></span> : "No transactions"}</td>
       <td className={`px-3 py-3 text-right ${net > 0 ? "text-ui-income" : net < 0 ? "text-ui-expense" : "text-ui-muted"}`}>{day.entries.length ? `${net > 0 ? "+" : ""}${formatCurrency(net)}` : "?"}</td>
       <td className="px-3 py-3 text-right font-semibold text-ui-accent">{formatCurrency(day.balance)}</td>
@@ -269,7 +255,7 @@ function StartingBalanceRow({
             step="0.01"
             defaultValue={startingBalance}
             aria-label={`Starting balance for ${formatDate(balanceDate)}`}
-            className="w-32 rounded-md border border-ui-border bg-ui-input px-2 py-1.5 text-right font-semibold text-ui-accent outline-none"
+            className="input input-sm w-32 text-right font-semibold"
           />
         ) : (
           <span className="font-semibold text-ui-accent">{formatCurrency(openingBalance)}</span>
@@ -318,10 +304,10 @@ function LedgerRow({ entry, past }: { entry: ForecastEntry; past: boolean }) {
             name="date"
             type="date"
             defaultValue={entry.date}
-            className="w-36 rounded-md border border-ui-border bg-ui-input px-2 py-1.5 text-ui-text outline-none"
+            className="input input-sm w-36"
           />
         ) : (
-          <span className="text-ui-secondary">{entry.date}{entry.date === formatDate(new Date()) && <span className="ml-2 text-ui-accent">Today</span>}</span>
+          <span className="text-ui-secondary">{entry.date}{entry.date === formatDate(new Date()) && <span className="badge badge-primary badge-soft badge-xs ml-2">Today</span>}</span>
         )}
       </td>
       <td className="px-3 py-3">
@@ -330,7 +316,7 @@ function LedgerRow({ entry, past }: { entry: ForecastEntry; past: boolean }) {
             form={updateFormId}
             name="name"
             defaultValue={entry.name}
-            className="w-full min-w-44 rounded-md border border-ui-border bg-ui-input px-2 py-1.5 font-medium text-ui-text outline-none"
+            className="input input-sm w-full min-w-44 font-medium"
           />
         ) : (
           <span className="font-medium text-ui-text">{entry.name}</span>
@@ -342,19 +328,19 @@ function LedgerRow({ entry, past }: { entry: ForecastEntry; past: boolean }) {
             form={updateFormId}
             name="type"
             defaultValue={entry.type}
-            className="w-28 rounded-md border border-ui-border bg-ui-input px-2 py-1.5 text-ui-text outline-none"
+            className="select select-sm w-28"
           >
             <option value="expense">Expense</option>
             <option value="income">Income</option>
           </select>
         ) : (
-          <span className={amountClass}>{entry.type}</span>
+          <span className={`badge badge-soft badge-sm ${entry.type === "income" ? "badge-success" : "badge-warning"}`}>{entry.type}</span>
         )}
       </td>
       <td className="px-3 py-3">
         <span
-          className={`inline-flex rounded-full px-2 py-1 text-[10px] font-semibold uppercase tracking-wide ${
-            entry.status === "actual" ? "bg-emerald-500/15 text-ui-income" : "bg-sky-500/15 text-ui-accent"
+          className={`badge badge-soft badge-sm uppercase ${
+            entry.status === "actual" ? "badge-success" : "badge-info"
           }`}
         >
           {entry.status}
@@ -370,7 +356,7 @@ function LedgerRow({ entry, past }: { entry: ForecastEntry; past: boolean }) {
             min="0"
             step="0.01"
             defaultValue={entry.amount}
-            className={`w-28 rounded-md border border-ui-border bg-ui-input px-2 py-1.5 text-right outline-none ${amountClass}`}
+            className={`input input-sm w-28 text-right ${amountClass}`}
           />
         ) : (
           <span className={amountClass}>

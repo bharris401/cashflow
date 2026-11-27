@@ -2,6 +2,22 @@
 
 Versions use `major.minor.patch`. During `0.x` development, minor versions introduce features and patch versions contain fixes and small refinements. The visible site version comes directly from `package.json`.
 
+## 0.2.3
+
+- Reserved a sticky header for the entry modal close button so it remains reachable above the form.
+- Calculated balances forward from the start of tracked history so entries affect their date and future days, without changing earlier days.
+
+## 0.2.2
+
+- Extended DaisyUI styling to cards, stats, fieldsets, tables, badges, alerts, and the page header and footer.
+- Replaced the color mode dropdown with a remembered sun/moon switch.
+- Adopted a native modal dialog for the entry form with focus management and Escape support.
+
+## 0.2.1
+
+- Adopted DaisyUI for consistent buttons, inputs, selects, and grouped controls.
+- Reorganized forecast controls for mobile and desktop while preserving both color modes.
+
 ## 0.2.0
 
 - Added monthly calendar and daily table views.

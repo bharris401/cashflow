@@ -5,20 +5,20 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 disabled:pointer-events-none disabled:opacity-50",
+  "btn font-medium",
   {
     variants: {
       variant: {
-        default: "bg-sky-500 text-slate-950 hover:bg-sky-400",
-        secondary: "bg-ui-hover text-ui-text hover:bg-ui-active",
-        outline: "border border-ui-border bg-transparent text-ui-text hover:bg-ui-hover",
-        ghost: "text-ui-text hover:bg-ui-hover",
+        default: "btn-primary",
+        secondary: "btn-soft",
+        outline: "btn-outline",
+        ghost: "btn-ghost",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 rounded-md px-3",
-        lg: "h-11 rounded-md px-6",
-        icon: "h-10 w-10",
+        default: "btn-md",
+        sm: "btn-sm",
+        lg: "btn-lg",
+        icon: "btn-sm btn-square",
       },
     },
     defaultVariants: {

@@ -31,8 +31,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full">
         <div className="mx-auto flex w-full max-w-7xl justify-end px-4 pt-4 sm:px-6 lg:px-8"><ThemeSelector initialTheme={theme} /></div>
         {children}
-        <footer className="mx-auto w-full max-w-7xl px-4 py-5 text-center text-xs text-ui-muted sm:px-6 lg:px-8">
-          Cashflow Predictor <span className="font-mono" aria-label={`Version ${version}`}>v{version}</span>
+        <footer className="footer footer-center mx-auto w-full max-w-7xl px-4 py-5 text-xs text-ui-muted sm:px-6 lg:px-8">
+          <p>Cashflow Predictor <span className="font-mono" aria-label={`Version ${version}`}>v{version}</span></p>
         </footer>
       </body>
     </html>

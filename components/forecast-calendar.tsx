@@ -26,12 +26,12 @@ export function ForecastCalendar({ days, today }: { days: ForecastDay[]; today: 
             {Array.from({ length: leading }, (_, index) => <div key={`leading-${index}`} aria-hidden="true" className="bg-ui-input/80" />)}
             {monthDays.map((day) => <div key={day.date} aria-current={day.date === today ? "date" : undefined} className={`flex min-h-36 min-w-0 flex-col gap-2 bg-ui-surface p-2 sm:p-3 ${day.date === today ? "relative ring-1 ring-inset ring-sky-400" : ""}`}>
               <div className={day.date < today || !day.entries.length ? "flex flex-1 flex-col gap-2 opacity-70" : "flex flex-1 flex-col gap-2"}>
-                <div className="flex items-center justify-between text-sm font-semibold"><span>{Number(day.date.slice(8))}</span>{day.date === today && <span className="text-[10px] text-ui-accent">Today</span>}</div>
+                <div className="flex items-center justify-between text-sm font-semibold"><span>{Number(day.date.slice(8))}</span>{day.date === today && <span className="badge badge-primary badge-soft badge-xs">Today</span>}</div>
                 <ul className="space-y-2 text-xs">
-                  {day.entries.map((entry) => <li key={entry.id} className="rounded border border-ui-border bg-ui-input/50 p-1.5">
+                  {day.entries.map((entry) => <li key={entry.id} className="card card-border bg-base-200 p-1.5">
                     <div className="break-words font-medium text-ui-text">{entry.name}</div>
                     <div className={entry.type === "income" ? "text-ui-income" : "text-ui-expense"}>{entry.type === "income" ? "+" : "−"}{currency(entry.amount)}</div>
-                    <div className="text-[10px] text-ui-muted">{entry.status}</div>
+                    <div className={`badge badge-soft badge-xs mt-1 ${entry.status === "actual" ? "badge-success" : "badge-info"}`}>{entry.status}</div>
                   </li>)}
                 </ul>
                 {!day.entries.length && <p className="text-xs text-ui-muted">No transactions</p>}

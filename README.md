@@ -16,7 +16,7 @@ A mobile-first cashflow forecasting app built with Next.js, Tailwind CSS, Drizzl
 - Next.js App Router
 - TypeScript
 - Tailwind CSS
-- shadcn/ui-style reusable components
+- DaisyUI controls with reusable React wrappers
 - Lucide React icons
 - Drizzle ORM
 - SQLite

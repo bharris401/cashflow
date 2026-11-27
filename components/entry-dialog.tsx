@@ -1,37 +1,38 @@
 "use client";
 
-import { useState } from "react";
+import { useRef } from "react";
 import { CalendarPlus, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { RecurringForm } from "@/components/recurring-form";
 
 export function EntryDialog() {
-  const [open, setOpen] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
 
   return (
     <>
-      <Button className="gap-2 self-start sm:self-auto" type="button" onClick={() => setOpen(true)}>
+      <Button className="gap-2 self-start sm:self-auto" type="button" onClick={() => dialog.current?.showModal()}>
         <CalendarPlus className="h-4 w-4" />
         Add entry
       </Button>
 
-      {open ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4">
-          <div className="relative w-full max-w-5xl rounded-2xl border border-ui-divider bg-ui-surface p-4 shadow-2xl shadow-slate-950/60 sm:p-6">
+        <dialog ref={dialog} className="modal" aria-labelledby="entry-dialog-title">
+          <div className="modal-box w-[calc(100%-2rem)] max-w-5xl p-0">
+            <div className="sticky top-0 z-10 flex justify-end border-b border-base-300 bg-base-100 px-4 py-2">
             <button
               type="button"
-              onClick={() => setOpen(false)}
-              className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-full border border-ui-border bg-ui-input text-ui-secondary transition hover:bg-ui-hover"
+              onClick={() => dialog.current?.close()}
+              className="btn btn-sm btn-circle btn-ghost"
               aria-label="Close entry form"
             >
               <X className="h-4 w-4" />
             </button>
+            </div>
 
-            <RecurringForm onClose={() => setOpen(false)} />
+            <RecurringForm onClose={() => dialog.current?.close()} />
           </div>
-        </div>
-      ) : null}
+          <form method="dialog" className="modal-backdrop"><button aria-label="Close entry form">Close</button></form>
+        </dialog>
     </>
   );
 }

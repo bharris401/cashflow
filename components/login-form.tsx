@@ -24,18 +24,20 @@ export function LoginForm() {
         </CardHeader>
         <CardContent>
           <form action={formAction} className="space-y-4">
-            <label className="space-y-2 text-sm text-ui-secondary">
-              <span>Password</span>
+            <fieldset className="fieldset">
+              <legend className="fieldset-legend">Password</legend>
+              <label><span className="sr-only">Password</span>
               <input
                 name="password"
                 type="password"
                 required
                 autoComplete="current-password"
-                className="w-full rounded-md border border-ui-border bg-ui-input px-3 py-2 text-ui-text outline-none"
+                className="input input-sm w-full"
               />
-            </label>
-            {state.error ? <p className="text-sm text-ui-expense">{state.error}</p> : null}
+            </label></fieldset>
+            {state.error ? <p role="alert" className="alert alert-error alert-soft text-sm">{state.error}</p> : null}
             <Button className="w-full" type="submit" disabled={pending}>
+              {pending && <span className="loading loading-spinner loading-xs" />}
               {pending ? "Checking..." : "Unlock"}
             </Button>
           </form>
