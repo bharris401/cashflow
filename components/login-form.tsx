@@ -36,8 +36,8 @@ export function LoginForm() {
               />
             </label></fieldset>
             {state.error ? <p role="alert" className="alert alert-error alert-soft text-sm">{state.error}</p> : null}
-            <Button className="w-full" type="submit" disabled={pending}>
-              {pending && <span className="loading loading-spinner loading-xs" />}
+            <Button className="w-full" type="submit" disabled={pending} aria-busy={pending}>
+              {pending && <span aria-hidden="true" className="loading loading-spinner loading-xs" />}
               {pending ? "Checking..." : "Unlock"}
             </Button>
           </form>

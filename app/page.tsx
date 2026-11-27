@@ -1,4 +1,5 @@
-import { getAllItems, getStartingBalance } from "@/actions/recurring";
+import { getAllItems } from "@/actions/recurring";
+import { RecurringManager } from "@/components/recurring-manager";
 import { EntryDialog } from "@/components/entry-dialog";
 import { ForecastDashboard } from "@/components/forecast-dashboard";
 import { LoginForm } from "@/components/login-form";
@@ -23,7 +24,7 @@ export default async function Home() {
     return <LoginForm />;
   }
 
-  const [items, startingBalance] = await Promise.all([getAllItems(), getStartingBalance()]);
+  const items = await getAllItems();
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 py-6 sm:px-6 lg:px-8">
@@ -37,12 +38,13 @@ export default async function Home() {
         </div>
 
         <div className="flex flex-wrap gap-2">
+          <RecurringManager items={items.filter((item) => item.source === "recurring")} />
           <EntryDialog />
           <LogoutButton />
         </div>
       </header>
 
-      <ForecastDashboard initialItems={items} startingBalance={startingBalance} />
+      <ForecastDashboard initialItems={items} />
     </main>
   );
 }

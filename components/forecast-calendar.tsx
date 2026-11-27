@@ -13,7 +13,7 @@ export function ForecastCalendar({ days, today }: { days: ForecastDay[]; today: 
   }
 
   return <div className="space-y-6">
-    <p className="text-sm text-ui-muted">Each day shows its closing balance. Switch to Table to edit entries or the starting balance.</p>
+    <p className="text-sm text-ui-muted">Each day shows its closing balance. Switch to Table to edit entries.</p>
     {Array.from(months, ([month, monthDays]) => {
       const first = new Date(`${month}-01T12:00:00`);
       const leading = first.getDay();

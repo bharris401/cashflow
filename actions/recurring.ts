@@ -4,8 +4,9 @@ import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 
 import { getDb, initializeDatabase, persistDatabase } from "@/db";
-import { accounts, recurringItems, recurringItemSkips, transactions } from "@/db/schema";
+import { recurringItems, recurringItemSkips, transactions } from "@/db/schema";
 import { requireAuth } from "@/lib/auth";
+import { recurringInputSchema, type RecurringInput } from "@/lib/recurring-input";
 import { resolveItemStatus, type ForecastItem } from "@/lib/forecast";
 
 export type EntryFormMode = "recurring" | "entry";
@@ -25,6 +26,23 @@ export type CreateEntryInput = {
 
 const DEFAULT_ACCOUNT_ID = "default-account";
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+
+export async function updateRecurringSeries(id: string, input: RecurringInput) {
+  await requireAuth();
+  const values = recurringInputSchema.parse(input);
+  if (!id) throw new Error("Select a recurring entry.");
+  await initializeDatabase();
+  const { db, sqlite } = await getDb();
+  const existing = await db.select().from(recurringItems).where(eq(recurringItems.id, id));
+  if (!existing.length) throw new Error("This recurring entry no longer exists.");
+  await db.update(recurringItems).set({
+    ...values,
+    dueDay: values.recurrence === "monthly" ? values.dueDay ?? null : null,
+    status: resolveItemStatus(values),
+  }).where(eq(recurringItems.id, id));
+  await persistDatabase(sqlite);
+  revalidatePath("/");
+}
 
 function actualTransactionId(recurringItemId: string, date: string) {
   return `actual-${recurringItemId}-${date}`;
@@ -201,46 +219,6 @@ export async function getAllItems(): Promise<ForecastItem[]> {
   const recurring = await getRecurringItems();
   const txns = await getTransactions();
   return [...recurring, ...txns];
-}
-
-export async function getStartingBalance() {
-  await requireAuth();
-  await initializeDatabase();
-
-  const { db } = await getDb();
-  const rows = await db.select().from(accounts).limit(1);
-  return rows[0]?.currentBalance ?? 0;
-}
-
-export async function updateStartingBalance(formData: FormData) {
-  await requireAuth();
-  await initializeDatabase();
-
-  const currentBalance = Number(formData.get("currentBalance"));
-
-  if (!Number.isFinite(currentBalance)) {
-    return;
-  }
-
-  const { db, sqlite } = await getDb();
-
-  await db
-    .insert(accounts)
-    .values({
-      id: "default-account",
-      name: "Primary checking",
-      type: "checking",
-      currentBalance,
-      notes: "",
-      createdAt: new Date().toISOString().slice(0, 10),
-    })
-    .onConflictDoUpdate({
-      target: accounts.id,
-      set: { currentBalance },
-    });
-
-  await persistDatabase(sqlite);
-  revalidatePath("/");
 }
 
 export async function updateForecastEntry(formData: FormData) {

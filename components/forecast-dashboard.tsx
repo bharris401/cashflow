@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
-import { deleteForecastEntry, updateForecastEntry, updateStartingBalance } from "@/actions/recurring";
+import { useActionState, useCallback, useMemo, useState } from "react";
+import { deleteForecastEntry, updateForecastEntry } from "@/actions/recurring";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { buildForecast, summarizeForecast, type ForecastEntry, type ForecastItem } from "@/lib/forecast";
@@ -48,10 +48,8 @@ const recurrenceLabel: Record<ForecastEntry["recurrence"], string> = {
 
 export function ForecastDashboard({
   initialItems,
-  startingBalance,
 }: {
   initialItems: ForecastItem[];
-  startingBalance: number;
 }) {
   const [monthOffset, setMonthOffset] = useState(0);
   const [dayOffset, setDayOffset] = useState(0);
@@ -60,7 +58,7 @@ export function ForecastDashboard({
   const [view, setView] = useState<"table" | "calendar">("table");
   const today = formatDate(new Date());
 
-  const { forecast, forecastStart, forecastEnd, rangeLabel, summary, openingBalance, balanceDate } = useMemo(() => {
+  const { forecast, forecastStart, forecastEnd, rangeLabel, summary, openingBalance } = useMemo(() => {
     const today = new Date();
     const anchor = new Date(`${forecastBalanceAnchor(initialItems, formatDate(new Date(today.getFullYear(), today.getMonth(), 1, 12)))}T12:00:00`);
     const start = view === "table"
@@ -69,7 +67,7 @@ export function ForecastDashboard({
     const end = view === "table"
       ? new Date(start.getFullYear(), start.getMonth(), start.getDate() + horizonMonths * 30 - 1, 12)
       : new Date(today.getFullYear(), today.getMonth() + monthOffset + horizonMonths, 0, 12);
-    const openingBalance = windowOpeningBalance(initialItems, formatDate(anchor), formatDate(start), startingBalance);
+    const openingBalance = windowOpeningBalance(initialItems, formatDate(anchor), formatDate(start), 0);
     const entries = buildForecast(initialItems, formatDate(start), formatDate(end), openingBalance);
 
     return {
@@ -77,11 +75,10 @@ export function ForecastDashboard({
       forecastStart: start,
       forecastEnd: end,
       openingBalance,
-      balanceDate: anchor,
       rangeLabel: view === "table" ? `${formatDate(start)} to ${formatDate(end)}` : horizonMonths === 1 ? `${formatMonth(start)} ${start.getFullYear()}` : `${formatMonth(start)} ${start.getFullYear()} - ${formatMonth(end)} ${end.getFullYear()}`,
       summary: summarizeForecast(entries, openingBalance),
     };
-  }, [horizonMonths, initialItems, monthOffset, dayOffset, startingBalance, view]);
+  }, [horizonMonths, initialItems, monthOffset, dayOffset, view]);
 
   const days = useMemo(() => buildForecastDays(forecast, formatDate(forecastStart), formatDate(forecastEnd), openingBalance), [forecast, forecastStart, forecastEnd, openingBalance]);
 
@@ -173,17 +170,7 @@ export function ForecastDashboard({
         </CardHeader>
         <CardContent>
           {view === "table" && <p className="mb-3 text-sm text-ui-muted">Scroll over the table to move one day at a time. Scroll down for later dates, up for earlier dates. You can also focus the table and use the Up / Down keys.</p>}
-          <form id="starting-balance-form" action={updateStartingBalance} />
-          {forecast.map((entry) => (
-            <form key={`update-form-${entry.id}`} id={`update-${entry.id}`} action={updateForecastEntry} />
-          ))}
-          {forecast.map((entry) => (
-            <form key={`delete-form-${entry.id}`} id={`delete-${entry.id}`} action={deleteForecastEntry} />
-          ))}
 
-          {view === "table" && <div className="mb-3 overflow-x-auto rounded-md border border-ui-divider">
-            <table className="table table-sm"><tbody><StartingBalanceRow forecastStart={forecastStart} startingBalance={startingBalance} openingBalance={openingBalance} balanceDate={balanceDate} /></tbody></table>
-          </div>}
           {view === "calendar" ? <ForecastCalendar days={days} today={today} /> : <DateScrollRegion onShift={shiftDays}>
             <table className="table table-sm min-w-[980px]">
               <thead className="bg-ui-input text-xs uppercase tracking-wide text-ui-muted">
@@ -225,73 +212,25 @@ function DailyLedgerRow({ day, today }: { day: ForecastDay; today: string }) {
   </>;
 }
 
-function StartingBalanceRow({
-  forecastStart,
-  startingBalance,
-  openingBalance,
-  balanceDate,
-}: {
-  forecastStart: Date;
-  startingBalance: number;
-  openingBalance: number;
-  balanceDate: Date;
-}) {
-  const [editing, setEditing] = useState(false);
-
-  return (
-    <tr className="bg-sky-500/5 align-middle">
-      <td className="whitespace-nowrap px-3 py-3 text-ui-secondary">{formatDate(forecastStart)}</td>
-      <td className="px-3 py-3 font-medium text-ui-text">Opening balance{editing && <p className="mt-1 text-xs font-normal text-ui-muted">Edit saved starting balance for {formatDate(balanceDate)}. This window is calculated from it.</p>}</td>
-      <td className="px-3 py-3 text-ui-muted">balance</td>
-      <td className="px-3 py-3 text-ui-muted">actual</td>
-      <td className="px-3 py-3 text-ui-muted">opening</td>
-      <td className="px-3 py-3 text-right text-ui-subtle">-</td>
-      <td className="px-3 py-3 text-right">
-        {editing ? (
-          <input
-            name="currentBalance"
-            form="starting-balance-form"
-            type="number"
-            step="0.01"
-            defaultValue={startingBalance}
-            aria-label={`Starting balance for ${formatDate(balanceDate)}`}
-            className="input input-sm w-32 text-right font-semibold"
-          />
-        ) : (
-          <span className="font-semibold text-ui-accent">{formatCurrency(openingBalance)}</span>
-        )}
-      </td>
-      <td className="px-3 py-3">
-        <div className="flex justify-end gap-2">
-          {editing ? (
-            <>
-              <Button form="starting-balance-form" variant="secondary" size="sm" type="submit" title="Save balance">
-                <Save className="h-4 w-4" />
-              </Button>
-              <Button variant="ghost" size="sm" type="button" title="Cancel" onClick={() => setEditing(false)}>
-                <X className="h-4 w-4" />
-              </Button>
-            </>
-          ) : (
-            <Button variant="secondary" size="sm" type="button" title="Edit balance" onClick={() => setEditing(true)}>
-              <Edit3 className="h-4 w-4" />
-            </Button>
-          )}
-        </div>
-      </td>
-    </tr>
-  );
-}
-
 function LedgerRow({ entry, past }: { entry: ForecastEntry; past: boolean }) {
   const [editing, setEditing] = useState(false);
   const updateFormId = `update-${entry.id}`;
   const deleteFormId = `delete-${entry.id}`;
+  const [updateError, saveAction, saving] = useActionState(async (_: string | null, data: FormData) => {
+    try { await updateForecastEntry(data); setEditing(false); return null; }
+    catch { return "Unable to save this entry. Please try again."; }
+  }, null);
+  const [deleteError, deleteAction, deleting] = useActionState(async (_: string | null, data: FormData) => {
+    try { await deleteForecastEntry(data); return null; }
+    catch { return "Unable to delete this entry. Please try again."; }
+  }, null);
+  const pending = saving || deleting;
   const amountClass = entry.type === "income" ? "text-ui-income" : "text-ui-expense";
 
   return (
-    <tr className={`align-middle transition hover:bg-ui-hover/45 ${past && !editing ? "opacity-50" : ""} ${entry.date === formatDate(new Date()) ? "bg-sky-500/10" : ""}`}>
+    <tr aria-busy={pending} className={`align-middle transition hover:bg-ui-hover/45 ${past && !editing ? "opacity-50" : ""} ${entry.date === formatDate(new Date()) ? "bg-sky-500/10" : ""}`}>
       <td className="whitespace-nowrap px-3 py-3">
+        <div hidden><form id={updateFormId} action={saveAction} /><form id={deleteFormId} action={deleteAction} /></div>
         <input form={updateFormId} type="hidden" name="source" value={entry.source} />
         <input form={updateFormId} type="hidden" name="id" value={entry.itemId} />
         <input form={updateFormId} type="hidden" name="originalDate" value={entry.date} />
@@ -321,6 +260,7 @@ function LedgerRow({ entry, past }: { entry: ForecastEntry; past: boolean }) {
         ) : (
           <span className="font-medium text-ui-text">{entry.name}</span>
         )}
+        {(updateError || deleteError) && <p role="alert" className="mt-1 text-xs text-error">{updateError || deleteError}</p>}
       </td>
       <td className="px-3 py-3">
         {editing ? (
@@ -370,20 +310,20 @@ function LedgerRow({ entry, past }: { entry: ForecastEntry; past: boolean }) {
         <div className="flex justify-end gap-2">
           {editing ? (
             <>
-              <Button form={updateFormId} variant="secondary" size="sm" type="submit" title="Save row">
-                <Save className="h-4 w-4" />
+              <Button form={updateFormId} disabled={pending} aria-label={saving ? "Saving entry" : "Save entry"} variant="secondary" size="sm" type="submit" title="Save row">
+                {saving ? <span aria-hidden="true" className="loading loading-spinner loading-xs" /> : <Save className="h-4 w-4" />}
               </Button>
-              <Button variant="ghost" size="sm" type="button" title="Cancel" onClick={() => setEditing(false)}>
+              <Button variant="ghost" size="sm" type="button" title="Cancel" disabled={pending} onClick={() => setEditing(false)}>
                 <X className="h-4 w-4" />
               </Button>
             </>
           ) : (
-            <Button variant="secondary" size="sm" type="button" title="Edit row" onClick={() => setEditing(true)}>
+            <Button variant="secondary" size="sm" type="button" title="Edit row" disabled={pending} onClick={() => setEditing(true)}>
               <Edit3 className="h-4 w-4" />
             </Button>
           )}
-          <Button form={deleteFormId} variant="outline" size="sm" type="submit" title="Delete row">
-            <Trash2 className="h-4 w-4" />
+          <Button form={deleteFormId} disabled={pending} aria-label={deleting ? "Deleting entry" : "Delete entry"} variant="outline" size="sm" type="submit" title="Delete row">
+            {deleting ? <span aria-hidden="true" className="loading loading-spinner loading-xs" /> : <Trash2 className="h-4 w-4" />}
           </Button>
         </div>
       </td>

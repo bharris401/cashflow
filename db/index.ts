@@ -5,6 +5,7 @@ import { drizzle } from "drizzle-orm/sql-js";
 import type { Database as SqlJsDatabase } from "sql.js/dist/sql-asm.js";
 
 import * as schema from "./schema";
+import { migrateOpeningBalances } from "./opening-balance-migration";
 
 const DEFAULT_DATABASE_PATH = "cashflow.db";
 
@@ -116,5 +117,6 @@ export async function initializeDatabase() {
     );
   `);
 
+  migrateOpeningBalances(sqlite);
   await persistDatabase(sqlite);
 }

@@ -2,6 +2,19 @@
 
 Versions use `major.minor.patch`. During `0.x` development, minor versions introduce features and patch versions contain fixes and small refinements. The visible site version comes directly from `package.json`.
 
+## 0.3.1
+
+- Added DaisyUI forecast loading skeletons for route loading.
+- Added pending spinners and disabled duplicate submissions for entry saves, deletes, recurring schedule saves, and logout.
+- Kept existing forecast data visible during mutations and added inline row error feedback.
+
+## 0.3.0
+
+- Removed the separate opening-balance row and excess space from hidden ledger forms.
+- Converted legacy saved balances into normal editable opening-balance transactions once, preserving totals.
+- Added a recurring-entry manager for editing full schedules, amounts, types, and due dates.
+- Added save progress and error feedback to entry forms.
+
 ## 0.2.3
 
 - Reserved a sticky header for the entry modal close button so it remains reachable above the form.

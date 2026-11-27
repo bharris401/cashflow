@@ -1,12 +1,12 @@
 import { logout } from "@/actions/auth";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export function LogoutButton() {
   return (
     <form action={logout}>
-      <Button variant="outline" type="submit">
+      <SubmitButton variant="outline" pendingText="Logging out…">
         Log out
-      </Button>
+      </SubmitButton>
     </form>
   );
 }

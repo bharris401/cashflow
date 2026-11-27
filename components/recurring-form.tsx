@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { CalendarPlus } from "lucide-react";
 
-import { createEntry, type EntryFormMode } from "@/actions/recurring";
+import { createEntry, updateRecurringSeries, type CreateEntryInput, type EntryFormMode } from "@/actions/recurring";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { AmountType, ForecastItem, Recurrence } from "@/lib/forecast";
@@ -36,14 +36,21 @@ const defaultItem: EntryFormState = {
   status: "actual",
 };
 
-export function RecurringForm({ onClose }: { onClose?: () => void }) {
-  const [form, setForm] = useState<EntryFormState>(defaultItem);
+export function RecurringForm({ onClose, initialItem, titleId = "entry-dialog-title" }: { onClose?: () => void; initialItem?: ForecastItem; titleId?: string }) {
+  const [form, setForm] = useState<EntryFormState>(initialItem ? {
+    ...defaultItem, ...initialItem, mode: "recurring", amountType: initialItem.amountType ?? "set", date: initialItem.startDate,
+  } : defaultItem);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
 
   const submit = async () => {
-    if (!form.name.trim()) return;
+    if (!form.name.trim()) { setError("Enter a name."); return; }
+    if (pending) return;
+    setPending(true);
+    setError("");
 
     try {
-      await createEntry({
+      const input: CreateEntryInput = {
         mode: form.mode,
         name: form.name,
         type: form.type,
@@ -54,12 +61,19 @@ export function RecurringForm({ onClose }: { onClose?: () => void }) {
         recurrence: form.recurrence,
         dueDay: form.mode === "recurring" ? form.dueDay : undefined,
         status: form.mode === "recurring" ? (form.amountType === "set" ? "actual" : "estimated") : "actual",
-      });
+      };
+      if (initialItem) {
+        await updateRecurringSeries(initialItem.id, { ...input, amountType: form.amountType });
+      } else {
+        await createEntry(input);
+      }
 
       setForm(defaultItem);
       onClose?.();
     } catch (error) {
-      console.error("Form submission error:", error);
+      setError(error instanceof Error ? error.message : "Unable to save. Please try again.");
+    } finally {
+      setPending(false);
     }
   };
 
@@ -69,12 +83,12 @@ export function RecurringForm({ onClose }: { onClose?: () => void }) {
     <Card className="border-0 bg-transparent shadow-none">
       <CardHeader>
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <CardTitle id="entry-dialog-title" className="flex items-center gap-2 text-lg">
+          <CardTitle id={titleId} className="flex items-center gap-2 text-lg">
             <CalendarPlus className="h-4 w-4 text-ui-accent" />
-            Add entry
+            {initialItem ? "Edit recurring entry" : "Add entry"}
           </CardTitle>
 
-          <div className="join">
+          {!initialItem && <div className="join">
             {(["recurring", "entry"] as EntryFormMode[]).map((mode) => (
               <button
                 key={mode}
@@ -90,8 +104,9 @@ export function RecurringForm({ onClose }: { onClose?: () => void }) {
                 {mode === "recurring" ? "Recurring" : "One-time"}
               </button>
             ))}
-          </div>
+          </div>}
         </div>
+        {initialItem && <p className="text-sm text-base-content/70">Changes apply to this entire schedule, including generated past dates. Individually edited or skipped occurrences stay unchanged.</p>}
       </CardHeader>
       <CardContent className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
         <fieldset className="fieldset md:col-span-2 xl:col-span-2">
@@ -205,10 +220,11 @@ export function RecurringForm({ onClose }: { onClose?: () => void }) {
           </label></fieldset>
         )}
 
+        {error && <p role="alert" className="alert alert-error alert-soft md:col-span-2 xl:col-span-5">{error}</p>}
         <div className="card-actions items-end md:col-span-2 xl:col-span-2">
-          <Button onClick={submit} className="w-full gap-2" type="button">
-            <CalendarPlus className="h-4 w-4" />
-            Save {isRecurring ? "recurring item" : "entry"}
+          <Button onClick={submit} aria-busy={pending} disabled={pending} className="w-full gap-2" type="button">
+            {pending ? <span aria-hidden="true" className="loading loading-spinner loading-xs" /> : <CalendarPlus className="h-4 w-4" />}
+            {pending ? "Saving?" : initialItem ? "Save schedule" : isRecurring ? "Save recurring item" : "Save entry"}
           </Button>
         </div>
       </CardContent>
