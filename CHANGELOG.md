@@ -2,6 +2,14 @@
 
 Versions use `major.minor.patch`. During `0.x` development, minor versions introduce features and patch versions contain fixes and small refinements. The visible site version comes directly from `package.json`.
 
+## 0.3.4
+
+- Made ledger actions and recurring schedule edit actions compact ghost icon buttons with accessible labels and tooltips.
+
+## 0.3.3
+
+- Replaced the multi-transaction Details button with an accessible rotating chevron collapse toggle.
+
 ## 0.3.2
 
 - Used the Cashflow icon for browser and Apple touch icons.

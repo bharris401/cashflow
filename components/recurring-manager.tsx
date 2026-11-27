@@ -34,7 +34,7 @@ export function RecurringManager({ items }: { items: ForecastItem[] }) {
                 <span className={`badge badge-soft badge-xs ${item.type === "income" ? "badge-success" : "badge-warning"}`}>{item.type} · {item.amountType ?? "set"}</span>
               </div>
               <span className="font-semibold tabular-nums">{currency(item.amount)}</span>
-              <Button type="button" size="sm" variant="secondary" aria-label={`Edit ${item.name} schedule`} onClick={() => setSelectedId(item.id)}><Pencil className="h-4 w-4" />Edit</Button>
+              <Button type="button" size="icon" variant="ghost" title={`Edit ${item.name} schedule`} aria-label={`Edit ${item.name} schedule`} onClick={() => setSelectedId(item.id)}><Pencil className="h-4 w-4" /></Button>
             </li>)}
           </ul>
         </div>}

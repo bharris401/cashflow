@@ -14,6 +14,7 @@ import {
   ArrowDownCircle,
   ArrowUpCircle,
   CalendarRange,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Edit3,
@@ -206,7 +207,7 @@ function DailyLedgerRow({ day, today }: { day: ForecastDay; today: string }) {
       <td colSpan={4} className="px-3 py-3 text-ui-muted">{day.entries.length ? <span>{day.entries.length} transactions <span className="ml-2 text-xs">{day.entries.map((entry) => entry.name).join(", ")}</span></span> : "No transactions"}</td>
       <td className={`px-3 py-3 text-right ${net > 0 ? "text-ui-income" : net < 0 ? "text-ui-expense" : "text-ui-muted"}`}>{day.entries.length ? `${net > 0 ? "+" : ""}${formatCurrency(net)}` : "?"}</td>
       <td className="px-3 py-3 text-right font-semibold text-ui-accent">{formatCurrency(day.balance)}</td>
-      <td className="px-3 py-3 text-right">{day.entries.length > 0 && <Button type="button" size="sm" variant="secondary" aria-expanded={expanded} aria-label={`${expanded ? "Hide" : "Show"} transactions for ${day.date}`} onClick={() => setExpanded(!expanded)}>{expanded ? "Hide" : "Details"}</Button>}</td>
+      <td className="px-3 py-3 text-right">{day.entries.length > 0 && <Button type="button" size="icon" variant="ghost" aria-expanded={expanded} aria-label={`${expanded ? "Collapse" : "Expand"} transactions for ${day.date}`} title={expanded ? "Collapse transactions" : "Expand transactions"} onClick={() => setExpanded(!expanded)}><ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`} /></Button>}</td>
     </tr>
     {expanded && day.entries.map((entry) => <LedgerRow key={entry.id} entry={entry} past={day.date < today} />)}
   </>;
@@ -307,22 +308,22 @@ function LedgerRow({ entry, past }: { entry: ForecastEntry; past: boolean }) {
       </td>
       <td className="px-3 py-3 text-right font-semibold text-ui-accent">{formatCurrency(entry.balance)}</td>
       <td className="px-3 py-3">
-        <div className="flex justify-end gap-2">
+        <div className="flex justify-end gap-0.5">
           {editing ? (
             <>
-              <Button form={updateFormId} disabled={pending} aria-label={saving ? "Saving entry" : "Save entry"} variant="secondary" size="sm" type="submit" title="Save row">
+              <Button form={updateFormId} disabled={pending} aria-label={saving ? "Saving entry" : "Save entry"} variant="ghost" size="icon" type="submit" title="Save row">
                 {saving ? <span aria-hidden="true" className="loading loading-spinner loading-xs" /> : <Save className="h-4 w-4" />}
               </Button>
-              <Button variant="ghost" size="sm" type="button" title="Cancel" disabled={pending} onClick={() => setEditing(false)}>
+              <Button variant="ghost" size="icon" type="button" title="Cancel editing" aria-label="Cancel editing" disabled={pending} onClick={() => setEditing(false)}>
                 <X className="h-4 w-4" />
               </Button>
             </>
           ) : (
-            <Button variant="secondary" size="sm" type="button" title="Edit row" disabled={pending} onClick={() => setEditing(true)}>
+            <Button variant="ghost" size="icon" type="button" title="Edit entry" aria-label="Edit entry" disabled={pending} onClick={() => setEditing(true)}>
               <Edit3 className="h-4 w-4" />
             </Button>
           )}
-          <Button form={deleteFormId} disabled={pending} aria-label={deleting ? "Deleting entry" : "Delete entry"} variant="outline" size="sm" type="submit" title="Delete row">
+          <Button form={deleteFormId} disabled={pending} aria-label={deleting ? "Deleting entry" : "Delete entry"} variant="ghost" size="icon" type="submit" title="Delete entry" className="text-base-content/60 hover:text-error">
             {deleting ? <span aria-hidden="true" className="loading loading-spinner loading-xs" /> : <Trash2 className="h-4 w-4" />}
           </Button>
         </div>
