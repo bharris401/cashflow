@@ -1,6 +1,20 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: dark;
+  --ui-input: #020617;
+  --ui-surface: #0f172a;
+  --ui-hover: #1e293b;
+  --ui-active: #334155;
+  --ui-divider: #1e293b;
+  --ui-border: #334155;
+  --ui-text: #f8fafc;
+  --ui-secondary: #cbd5e1;
+  --ui-muted: #94a3b8;
+  --ui-subtle: #64748b;
+  --ui-accent: #7dd3fc;
+  --ui-income: #6ee7b7;
+  --ui-expense: #fdba74;
   --background: #020817;
   --foreground: #e2e8f0;
   --card: #0f172a;
@@ -14,7 +28,48 @@
   --danger: #f97316;
 }
 
+html[data-theme="light"] {
+  color-scheme: light;
+  --background: #f1f5f9;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --muted: #e2e8f0;
+  --muted-foreground: #475569;
+  --border: #cbd5e1;
+  --primary: #0284c7;
+  --primary-foreground: #ffffff;
+  --success: #047857;
+  --danger: #c2410c;
+  --ui-input: #ffffff;
+  --ui-surface: #ffffff;
+  --ui-hover: #e2e8f0;
+  --ui-active: #cbd5e1;
+  --ui-divider: #e2e8f0;
+  --ui-border: #cbd5e1;
+  --ui-text: #0f172a;
+  --ui-secondary: #334155;
+  --ui-muted: #475569;
+  --ui-subtle: #475569;
+  --ui-accent: #0369a1;
+  --ui-income: #047857;
+  --ui-expense: #c2410c;
+}
+
 @theme inline {
+  --color-ui-input: var(--ui-input);
+  --color-ui-surface: var(--ui-surface);
+  --color-ui-hover: var(--ui-hover);
+  --color-ui-active: var(--ui-active);
+  --color-ui-divider: var(--ui-divider);
+  --color-ui-border: var(--ui-border);
+  --color-ui-text: var(--ui-text);
+  --color-ui-secondary: var(--ui-secondary);
+  --color-ui-muted: var(--ui-muted);
+  --color-ui-subtle: var(--ui-subtle);
+  --color-ui-accent: var(--ui-accent);
+  --color-ui-income: var(--ui-income);
+  --color-ui-expense: var(--ui-expense);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

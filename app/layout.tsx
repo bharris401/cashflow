@@ -1,5 +1,8 @@
+import { cookies } from "next/headers";
+import { ThemeSelector } from "@/components/theme-selector";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { version } from "@/package.json";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -17,13 +20,21 @@ export const metadata: Metadata = {
   description: "A mobile-first cashflow forecast tool for future balances and upcoming expenses.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const theme = (await cookies()).get("cashflow-theme")?.value === "light" ? "light" : "dark";
   return (
     <html
       lang="en"
+      data-theme={theme}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-slate-950 text-slate-50">{children}</body>
+      <body className="min-h-full">
+        <div className="mx-auto flex w-full max-w-7xl justify-end px-4 pt-4 sm:px-6 lg:px-8"><ThemeSelector initialTheme={theme} /></div>
+        {children}
+        <footer className="mx-auto w-full max-w-7xl px-4 py-5 text-center text-xs text-ui-muted sm:px-6 lg:px-8">
+          Cashflow Predictor <span className="font-mono" aria-label={`Version ${version}`}>v{version}</span>
+        </footer>
+      </body>
     </html>
   );
 }

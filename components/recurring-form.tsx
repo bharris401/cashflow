@@ -70,11 +70,11 @@ export function RecurringForm({ onClose }: { onClose?: () => void }) {
       <CardHeader>
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <CardTitle className="flex items-center gap-2 text-lg">
-            <CalendarPlus className="h-4 w-4 text-sky-400" />
+            <CalendarPlus className="h-4 w-4 text-ui-accent" />
             Add entry
           </CardTitle>
 
-          <div className="inline-flex rounded-lg border border-slate-700 bg-slate-950 p-1">
+          <div className="inline-flex rounded-lg border border-ui-border bg-ui-input p-1">
             {(["recurring", "entry"] as EntryFormMode[]).map((mode) => (
               <button
                 key={mode}
@@ -83,7 +83,7 @@ export function RecurringForm({ onClose }: { onClose?: () => void }) {
                 className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
                   form.mode === mode
                     ? "bg-sky-500 text-slate-950"
-                    : "text-slate-300 hover:bg-slate-800"
+                    : "text-ui-secondary hover:bg-ui-hover"
                 }`}
               >
                 {mode === "recurring" ? "Recurring" : "One-time"}
@@ -93,29 +93,29 @@ export function RecurringForm({ onClose }: { onClose?: () => void }) {
         </div>
       </CardHeader>
       <CardContent className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-        <label className="space-y-2 text-sm text-slate-300 md:col-span-2 xl:col-span-2">
+        <label className="space-y-2 text-sm text-ui-secondary md:col-span-2 xl:col-span-2">
           <span>Name</span>
           <input
             value={form.name}
             onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
-            className="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-slate-50 outline-none ring-0 placeholder:text-slate-500"
+            className="w-full rounded-md border border-ui-border bg-ui-input px-3 py-2 text-ui-text outline-none ring-0 placeholder:text-ui-subtle"
             placeholder={isRecurring ? "Rent" : "Groceries"}
           />
         </label>
 
-        <label className="space-y-2 text-sm text-slate-300">
+        <label className="space-y-2 text-sm text-ui-secondary">
           <span>Type</span>
           <select
             value={form.type}
             onChange={(event) => setForm((current) => ({ ...current, type: event.target.value as ForecastItem["type"] }))}
-            className="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-slate-50 outline-none"
+            className="w-full rounded-md border border-ui-border bg-ui-input px-3 py-2 text-ui-text outline-none"
           >
             <option value="expense">Expense</option>
             <option value="income">Income</option>
           </select>
         </label>
 
-        <label className="space-y-2 text-sm text-slate-300">
+        <label className="space-y-2 text-sm text-ui-secondary">
           <span>Amount</span>
           <input
             type="number"
@@ -123,13 +123,13 @@ export function RecurringForm({ onClose }: { onClose?: () => void }) {
             step="0.01"
             value={form.amount}
             onChange={(event) => setForm((current) => ({ ...current, amount: Number(event.target.value) }))}
-            className="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-slate-50 outline-none"
+            className="w-full rounded-md border border-ui-border bg-ui-input px-3 py-2 text-ui-text outline-none"
           />
         </label>
 
         {isRecurring ? (
           <>
-            <label className="space-y-2 text-sm text-slate-300">
+            <label className="space-y-2 text-sm text-ui-secondary">
               <span>Amount type</span>
               <select
                 value={form.amountType}
@@ -141,19 +141,19 @@ export function RecurringForm({ onClose }: { onClose?: () => void }) {
                     status: nextType === "set" ? "actual" : "estimated",
                   }));
                 }}
-                className="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-slate-50 outline-none"
+                className="w-full rounded-md border border-ui-border bg-ui-input px-3 py-2 text-ui-text outline-none"
               >
                 <option value="set">Set</option>
                 <option value="variable">Variable</option>
               </select>
             </label>
 
-            <label className="space-y-2 text-sm text-slate-300">
+            <label className="space-y-2 text-sm text-ui-secondary">
               <span>Recurrence</span>
               <select
                 value={form.recurrence}
                 onChange={(event) => setForm((current) => ({ ...current, recurrence: event.target.value as Recurrence }))}
-                className="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-slate-50 outline-none"
+                className="w-full rounded-md border border-ui-border bg-ui-input px-3 py-2 text-ui-text outline-none"
               >
                 <option value="monthly">Monthly</option>
                 <option value="biweekly">Every other week</option>
@@ -162,17 +162,17 @@ export function RecurringForm({ onClose }: { onClose?: () => void }) {
               </select>
             </label>
 
-            <label className="space-y-2 text-sm text-slate-300">
+            <label className="space-y-2 text-sm text-ui-secondary">
               <span>Start date</span>
               <input
                 type="date"
                 value={form.startDate}
                 onChange={(event) => setForm((current) => ({ ...current, startDate: event.target.value }))}
-                className="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-slate-50 outline-none"
+                className="w-full rounded-md border border-ui-border bg-ui-input px-3 py-2 text-ui-text outline-none"
               />
             </label>
 
-            <label className="space-y-2 text-sm text-slate-300">
+            <label className="space-y-2 text-sm text-ui-secondary">
               <span>Due day</span>
               <input
                 type="number"
@@ -180,18 +180,18 @@ export function RecurringForm({ onClose }: { onClose?: () => void }) {
                 max="31"
                 value={form.dueDay ?? ""}
                 onChange={(event) => setForm((current) => ({ ...current, dueDay: Number(event.target.value) || undefined }))}
-                className="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-slate-50 outline-none"
+                className="w-full rounded-md border border-ui-border bg-ui-input px-3 py-2 text-ui-text outline-none"
               />
             </label>
           </>
         ) : (
-          <label className="space-y-2 text-sm text-slate-300">
+          <label className="space-y-2 text-sm text-ui-secondary">
             <span>Date</span>
             <input
               type="date"
               value={form.date}
               onChange={(event) => setForm((current) => ({ ...current, date: event.target.value }))}
-              className="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-slate-50 outline-none"
+              className="w-full rounded-md border border-ui-border bg-ui-input px-3 py-2 text-ui-text outline-none"
             />
           </label>
         )}

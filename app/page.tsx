@@ -12,7 +12,7 @@ export default async function Home() {
   if (!isAuthConfigured()) {
     return (
       <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-4 py-8">
-        <div className="rounded-xl border border-orange-500/30 bg-orange-500/10 p-5 text-orange-100">
+        <div className="rounded-xl border border-orange-500/30 bg-orange-500/10 p-5 text-ui-expense">
           Set <code>CASHFLOW_PASSWORD</code> in the container environment before using this app.
         </div>
       </main>
@@ -27,9 +27,9 @@ export default async function Home() {
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 py-6 sm:px-6 lg:px-8">
-      <header className="mb-8 flex flex-col gap-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-5 shadow-lg shadow-slate-950/40 sm:flex-row sm:items-center sm:justify-between">
+      <header className="mb-8 flex flex-col gap-4 rounded-2xl border border-ui-divider bg-ui-surface/70 p-5 shadow-lg shadow-slate-950/40 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="mb-2 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium uppercase tracking-[0.2em] text-emerald-300">
+          <p className="mb-2 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium uppercase tracking-[0.2em] text-ui-income">
             <ShieldCheck className="h-3.5 w-3.5" />
             Forecast mode
           </p>
