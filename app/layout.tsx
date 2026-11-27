@@ -18,6 +18,10 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Cashflow Predictor",
   description: "A mobile-first cashflow forecast tool for future balances and upcoming expenses.",
+  icons: {
+    icon: { url: "/cashflow-icon.png", type: "image/png" },
+    apple: "/cashflow-icon.png",
+  },
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

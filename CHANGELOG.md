@@ -2,6 +2,11 @@
 
 Versions use `major.minor.patch`. During `0.x` development, minor versions introduce features and patch versions contain fixes and small refinements. The visible site version comes directly from `package.json`.
 
+## 0.3.2
+
+- Used the Cashflow icon for browser and Apple touch icons.
+- Removed the default favicon and unused starter SVG assets.
+
 ## 0.3.1
 
 - Added DaisyUI forecast loading skeletons for route loading.
