@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { ArrowLeft, CalendarSync, Pencil, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RecurringForm } from "@/components/recurring-form";
+import { amountTypeLabels, recurrenceLabels, typeLabels } from "@/lib/forecast-labels";
 import type { ForecastItem } from "@/lib/forecast";
 
 const currency = (amount: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
@@ -27,11 +28,11 @@ export function RecurringManager({ items }: { items: ForecastItem[] }) {
           <p className="text-sm text-base-content/70">Manage the full schedule here. Editing a row in the forecast changes only that occurrence.</p>
           {!items.length && <p className="alert alert-info alert-soft">No recurring entries yet. Use Add entry and choose Recurring to create a schedule.</p>}
           <ul className="list rounded-box border border-base-300">
-            {[...items].sort((a, b) => a.name.localeCompare(b.name)).map((item) => <li key={item.id} className="list-row items-center">
+            {[...items].sort((a, b) => a.name.localeCompare(b.name)).map((item) => <li key={item.id} data-entry-color={item.backgroundColor} className="list-row items-center">
               <div className="list-col-grow min-w-0">
                 <div className="font-medium">{item.name}</div>
-                <p className="text-xs text-base-content/70">{item.recurrence} · starts {item.startDate}{item.recurrence === "monthly" && item.dueDay ? ` · day ${item.dueDay}` : ""}</p>
-                <span className={`badge badge-soft badge-xs ${item.type === "income" ? "badge-success" : "badge-warning"}`}>{item.type} · {item.amountType ?? "set"}</span>
+                <p className="text-xs text-base-content/70">{recurrenceLabels[item.recurrence]} · starts {item.startDate}{item.recurrence === "monthly" && item.dueDay ? ` · day ${item.dueDay}` : ""}</p>
+                <span className={`badge badge-soft badge-xs ${item.type === "income" ? "badge-success" : "badge-warning"}`}>{typeLabels[item.type]} · {amountTypeLabels[item.amountType ?? "set"]}</span>
               </div>
               <span className="font-semibold tabular-nums">{currency(item.amount)}</span>
               <Button type="button" size="icon" variant="ghost" title={`Edit ${item.name} schedule`} aria-label={`Edit ${item.name} schedule`} onClick={() => setSelectedId(item.id)}><Pencil className="h-4 w-4" /></Button>

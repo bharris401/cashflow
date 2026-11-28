@@ -30,7 +30,7 @@ export default async function Home() {
     <main className="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 py-6 sm:px-6 lg:px-8">
       <header className="navbar mb-8 flex-col items-stretch gap-4 rounded-box border border-base-300 bg-base-100 p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="badge badge-success badge-soft mb-2 gap-2 uppercase tracking-widest">
+          <p className="badge badge-success badge-soft mb-2 gap-2 tracking-widest">
             <ShieldCheck className="h-3.5 w-3.5" />
             Forecast mode
           </p>

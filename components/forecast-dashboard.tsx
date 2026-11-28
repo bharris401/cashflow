@@ -8,6 +8,8 @@ import { buildForecast, summarizeForecast, type ForecastEntry, type ForecastItem
 import { buildForecastDays, type ForecastDay } from "@/lib/forecast-days";
 import { DateScrollRegion } from "@/components/date-scroll-region";
 import { forecastBalanceAnchor, windowOpeningBalance } from "@/lib/forecast-window";
+import { recurrenceLabels, statusLabels, typeLabels } from "@/lib/forecast-labels";
+import { EntryColorPicker } from "@/components/entry-color-picker";
 import { ForecastCalendar } from "@/components/forecast-calendar";
 import {
   Table2,
@@ -39,13 +41,6 @@ const formatDate = (date: Date) => {
 };
 
 const formatMonth = (date: Date) => new Intl.DateTimeFormat("en-US", { month: "short" }).format(date);
-
-const recurrenceLabel: Record<ForecastEntry["recurrence"], string> = {
-  monthly: "monthly",
-  biweekly: "biweekly",
-  weekly: "weekly",
-  "one-time": "one-time",
-};
 
 export function ForecastDashboard({
   initialItems,
@@ -174,7 +169,7 @@ export function ForecastDashboard({
 
           {view === "calendar" ? <ForecastCalendar days={days} today={today} /> : <DateScrollRegion onShift={shiftDays}>
             <table className="table table-sm min-w-[980px]">
-              <thead className="bg-ui-input text-xs uppercase tracking-wide text-ui-muted">
+              <thead className="bg-ui-input text-xs tracking-wide text-ui-muted">
                 <tr>
                   <th className="border-b border-ui-divider px-3 py-3 font-medium">Date</th>
                   <th className="border-b border-ui-divider px-3 py-3 font-medium">Line item</th>
@@ -229,7 +224,7 @@ function LedgerRow({ entry, past }: { entry: ForecastEntry; past: boolean }) {
   const amountClass = entry.type === "income" ? "text-ui-income" : "text-ui-expense";
 
   return (
-    <tr aria-busy={pending} className={`align-middle transition hover:bg-ui-hover/45 ${past && !editing ? "opacity-50" : ""} ${entry.date === formatDate(new Date()) ? "bg-sky-500/10" : ""}`}>
+    <tr data-entry-color={entry.backgroundColor} aria-busy={pending} className={`align-middle transition hover:bg-ui-hover/45 ${past && !editing ? "opacity-50" : ""} ${entry.date === formatDate(new Date()) ? "bg-sky-500/10" : ""}`}>
       <td className="whitespace-nowrap px-3 py-3">
         <div hidden><form id={updateFormId} action={saveAction} /><form id={deleteFormId} action={deleteAction} /></div>
         <input form={updateFormId} type="hidden" name="source" value={entry.source} />
@@ -261,6 +256,7 @@ function LedgerRow({ entry, past }: { entry: ForecastEntry; past: boolean }) {
         ) : (
           <span className="font-medium text-ui-text">{entry.name}</span>
         )}
+        {editing && <EntryColorPicker key={entry.backgroundColor ?? "none"} value={entry.backgroundColor} name="backgroundColor" form={updateFormId} />}
         {(updateError || deleteError) && <p role="alert" className="mt-1 text-xs text-error">{updateError || deleteError}</p>}
       </td>
       <td className="px-3 py-3">
@@ -275,19 +271,19 @@ function LedgerRow({ entry, past }: { entry: ForecastEntry; past: boolean }) {
             <option value="income">Income</option>
           </select>
         ) : (
-          <span className={`badge badge-soft badge-sm ${entry.type === "income" ? "badge-success" : "badge-warning"}`}>{entry.type}</span>
+          <span className={`badge badge-soft badge-sm ${entry.type === "income" ? "badge-success" : "badge-warning"}`}>{typeLabels[entry.type]}</span>
         )}
       </td>
       <td className="px-3 py-3">
         <span
-          className={`badge badge-soft badge-sm uppercase ${
+          className={`badge badge-soft badge-sm ${
             entry.status === "actual" ? "badge-success" : "badge-info"
           }`}
         >
-          {entry.status}
+          {statusLabels[entry.status]}
         </span>
       </td>
-      <td className="px-3 py-3 text-ui-muted">{recurrenceLabel[entry.recurrence]}</td>
+      <td className="px-3 py-3 text-ui-muted">{recurrenceLabels[entry.recurrence]}</td>
       <td className="px-3 py-3 text-right">
         {editing ? (
           <input

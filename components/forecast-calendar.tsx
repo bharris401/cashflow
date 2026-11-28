@@ -1,3 +1,4 @@
+import { statusLabels } from "@/lib/forecast-labels";
 import type { ForecastDay } from "@/lib/forecast-days";
 
 const currency = (value: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(value);
@@ -28,10 +29,10 @@ export function ForecastCalendar({ days, today }: { days: ForecastDay[]; today: 
               <div className={day.date < today || !day.entries.length ? "flex flex-1 flex-col gap-2 opacity-70" : "flex flex-1 flex-col gap-2"}>
                 <div className="flex items-center justify-between text-sm font-semibold"><span>{Number(day.date.slice(8))}</span>{day.date === today && <span className="badge badge-primary badge-soft badge-xs">Today</span>}</div>
                 <ul className="space-y-2 text-xs">
-                  {day.entries.map((entry) => <li key={entry.id} className="card card-border bg-base-200 p-1.5">
+                  {day.entries.map((entry) => <li key={entry.id} data-entry-color={entry.backgroundColor} className="card card-border bg-base-200 p-1.5">
                     <div className="break-words font-medium text-ui-text">{entry.name}</div>
                     <div className={entry.type === "income" ? "text-ui-income" : "text-ui-expense"}>{entry.type === "income" ? "+" : "−"}{currency(entry.amount)}</div>
-                    <div className={`badge badge-soft badge-xs mt-1 ${entry.status === "actual" ? "badge-success" : "badge-info"}`}>{entry.status}</div>
+                    <div className={`badge badge-soft badge-xs mt-1 ${entry.status === "actual" ? "badge-success" : "badge-info"}`}>{statusLabels[entry.status]}</div>
                   </li>)}
                 </ul>
                 {!day.entries.length && <p className="text-xs text-ui-muted">No transactions</p>}

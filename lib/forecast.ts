@@ -1,3 +1,5 @@
+import type { EntryColor } from "./entry-colors";
+
 export type Recurrence = "monthly" | "biweekly" | "weekly" | "one-time";
 export type ItemStatus = "estimated" | "actual";
 export type CashflowType = "income" | "expense";
@@ -7,6 +9,7 @@ export type ForecastItem = {
   id: string;
   source?: "recurring" | "transaction";
   name: string;
+  backgroundColor?: EntryColor;
   type: CashflowType;
   amount: number;
   amountType?: AmountType;
@@ -22,6 +25,7 @@ export type ForecastEntry = {
   itemId: string;
   source: "recurring" | "transaction";
   name: string;
+  backgroundColor?: EntryColor;
   type: CashflowType;
   amount: number;
   date: string;
@@ -95,6 +99,7 @@ export function buildForecast(
           itemId: item.id,
           source: item.source ?? (item.recurrence === "one-time" ? "transaction" : "recurring"),
           name: item.name,
+          backgroundColor: item.backgroundColor ?? "none",
           type: item.type,
           amount: item.amount,
           date: entryDate,

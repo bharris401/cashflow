@@ -1,6 +1,8 @@
+import { entryColorSchema } from "./entry-colors";
 import { z } from "zod";
 
 export const recurringInputSchema = z.object({
+  backgroundColor: entryColorSchema.default("none"),
   name: z.string().trim().min(1, "Enter a name."),
   type: z.enum(["income", "expense"]),
   amount: z.number().finite().min(0),
@@ -11,4 +13,4 @@ export const recurringInputSchema = z.object({
   status: z.enum(["actual", "estimated"]).optional(),
 });
 
-export type RecurringInput = z.infer<typeof recurringInputSchema>;
+export type RecurringInput = z.input<typeof recurringInputSchema>;

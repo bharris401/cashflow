@@ -17,6 +17,7 @@ export const transactions = sqliteTable("transactions", {
   date: text("date").notNull(),
   type: text("type", { enum: ["income", "expense"] }).notNull(),
   notes: text("notes"),
+  backgroundColor: text("background_color").notNull().default("none"),
   createdAt: text("created_at").notNull().default("2026-01-01"),
 });
 
@@ -30,6 +31,7 @@ export const recurringItems = sqliteTable("recurring_items", {
   dueDay: integer("due_day"),
   startDate: text("start_date").notNull(),
   status: text("status", { enum: ["estimated", "actual"] }).notNull().default("estimated"),
+  backgroundColor: text("background_color").notNull().default("none"),
   notes: text("notes"),
   createdAt: text("created_at").notNull().default("2026-01-01"),
 });

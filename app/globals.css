@@ -127,3 +127,37 @@ body {
 ::selection {
   background: rgba(56, 189, 248, 0.35);
 }
+
+/* Soft transaction backgrounds retain the theme's existing text colors. */
+:root {
+  --entry-blue: #152d48;
+  --entry-green: #12372e;
+  --entry-amber: #3b2d16;
+  --entry-rose: #3d2233;
+  --entry-purple: #302442;
+  --entry-teal: #123638;
+}
+
+html[data-theme="light"] {
+  --entry-blue: #e0edff;
+  --entry-green: #dcf5e6;
+  --entry-amber: #fff0cc;
+  --entry-rose: #ffe4eb;
+  --entry-purple: #eee5ff;
+  --entry-teal: #d9f3f1;
+}
+
+[data-entry-color="blue"] { --entry-background: var(--entry-blue); }
+[data-entry-color="green"] { --entry-background: var(--entry-green); }
+[data-entry-color="amber"] { --entry-background: var(--entry-amber); }
+[data-entry-color="rose"] { --entry-background: var(--entry-rose); }
+[data-entry-color="purple"] { --entry-background: var(--entry-purple); }
+[data-entry-color="teal"] { --entry-background: var(--entry-teal); }
+
+[data-entry-color]:not([data-entry-color="none"]) {
+  background-color: var(--entry-background);
+}
+
+.entry-color-swatch[data-entry-color="none"] {
+  background-color: var(--ui-surface);
+}

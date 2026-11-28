@@ -1,5 +1,6 @@
 "use server";
 
+import { entryColorSchema } from "@/lib/entry-colors";
 import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 
@@ -13,6 +14,7 @@ export type EntryFormMode = "recurring" | "entry";
 
 export type CreateEntryInput = {
   mode: EntryFormMode;
+  backgroundColor?: ForecastItem["backgroundColor"];
   name: string;
   type: ForecastItem["type"];
   amount: number;
@@ -94,6 +96,7 @@ export async function createRecurringItem(item: Omit<ForecastItem, "id"> & { id?
   await db.insert(recurringItems).values({
     id: nextId,
     name: item.name,
+    backgroundColor: entryColorSchema.parse(item.backgroundColor ?? "none"),
     type: item.type,
     amount: item.amount,
     amountType: item.amountType ?? "set",
@@ -110,6 +113,7 @@ export async function createRecurringItem(item: Omit<ForecastItem, "id"> & { id?
 }
 
 export async function createTransactionEntry(input: {
+  backgroundColor?: ForecastItem["backgroundColor"];
   name: string;
   type: ForecastItem["type"];
   amount: number;
@@ -127,6 +131,7 @@ export async function createTransactionEntry(input: {
       id: nextId,
       accountId: DEFAULT_ACCOUNT_ID,
       name: input.name,
+      backgroundColor: entryColorSchema.parse(input.backgroundColor ?? "none"),
       amount: input.amount,
       date: input.date,
       type: input.type,
@@ -148,6 +153,7 @@ export async function createEntry(input: CreateEntryInput) {
   if (input.mode === "entry") {
     await createTransactionEntry({
       name: input.name,
+      backgroundColor: entryColorSchema.parse(input.backgroundColor ?? "none"),
       type: input.type,
       amount: input.amount,
       date: input.date,
@@ -157,6 +163,7 @@ export async function createEntry(input: CreateEntryInput) {
 
   await createRecurringItem({
     name: input.name,
+    backgroundColor: entryColorSchema.parse(input.backgroundColor ?? "none"),
     type: input.type,
     amount: input.amount,
     amountType: input.amountType ?? "set",
@@ -184,6 +191,7 @@ export async function getRecurringItems(): Promise<ForecastItem[]> {
     id: row.id,
     source: "recurring" as const,
     name: row.name,
+    backgroundColor: entryColorSchema.catch("none").parse(row.backgroundColor),
     type: row.type as ForecastItem["type"],
     amount: row.amount,
     amountType: row.amountType as ForecastItem["amountType"],
@@ -206,6 +214,7 @@ export async function getTransactions(): Promise<ForecastItem[]> {
     id: row.id,
     source: "transaction" as const,
     name: row.name,
+    backgroundColor: entryColorSchema.catch("none").parse(row.backgroundColor),
     type: row.type as ForecastItem["type"],
     amount: row.amount,
     amountType: "set" as const,
@@ -232,6 +241,7 @@ export async function updateForecastEntry(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
   const type = String(formData.get("type") ?? "");
   const amount = Number(formData.get("amount"));
+  const backgroundColor = entryColorSchema.parse(formData.get("backgroundColor") ?? "none");
 
   if (
     !id ||
@@ -252,6 +262,7 @@ export async function updateForecastEntry(formData: FormData) {
       .update(transactions)
       .set({
         name,
+        backgroundColor,
         type,
         amount,
         date,
@@ -274,6 +285,7 @@ export async function updateForecastEntry(formData: FormData) {
         id: actualTransactionId(id, originalDate),
         accountId: DEFAULT_ACCOUNT_ID,
         name,
+        backgroundColor,
         amount,
         date,
         type,
@@ -284,6 +296,7 @@ export async function updateForecastEntry(formData: FormData) {
         target: transactions.id,
         set: {
           name,
+          backgroundColor,
           amount,
           date,
           type,

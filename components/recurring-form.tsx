@@ -1,5 +1,8 @@
 "use client";
 
+import { EntryColorPicker } from "@/components/entry-color-picker";
+import { amountTypeLabels, recurrenceLabels, typeLabels } from "@/lib/forecast-labels";
+
 import { useState } from "react";
 import { CalendarPlus } from "lucide-react";
 
@@ -10,6 +13,7 @@ import type { AmountType, ForecastItem, Recurrence } from "@/lib/forecast";
 
 type EntryFormState = {
   mode: EntryFormMode;
+  backgroundColor?: ForecastItem["backgroundColor"];
   name: string;
   type: ForecastItem["type"];
   amount: number;
@@ -25,6 +29,7 @@ const today = new Date().toISOString().slice(0, 10);
 
 const defaultItem: EntryFormState = {
   mode: "entry",
+  backgroundColor: "none",
   name: "",
   type: "expense",
   amount: 0,
@@ -53,6 +58,7 @@ export function RecurringForm({ onClose, initialItem, titleId = "entry-dialog-ti
       const input: CreateEntryInput = {
         mode: form.mode,
         name: form.name,
+        backgroundColor: form.backgroundColor,
         type: form.type,
         amount: Number(form.amount) || 0,
         amountType: form.amountType,
@@ -128,8 +134,8 @@ export function RecurringForm({ onClose, initialItem, titleId = "entry-dialog-ti
             onChange={(event) => setForm((current) => ({ ...current, type: event.target.value as ForecastItem["type"] }))}
             className="select select-sm w-full"
           >
-            <option value="expense">Expense</option>
-            <option value="income">Income</option>
+            <option value="expense">{typeLabels.expense}</option>
+            <option value="income">{typeLabels.income}</option>
           </select>
         </label></fieldset>
 
@@ -145,6 +151,8 @@ export function RecurringForm({ onClose, initialItem, titleId = "entry-dialog-ti
             className="input input-sm w-full"
           />
         </label></fieldset>
+
+        <div className="md:col-span-2 xl:col-span-5"><EntryColorPicker value={form.backgroundColor} onChange={(backgroundColor) => setForm((current) => ({ ...current, backgroundColor }))} /></div>
 
         {isRecurring ? (
           <>
@@ -163,8 +171,8 @@ export function RecurringForm({ onClose, initialItem, titleId = "entry-dialog-ti
                 }}
                 className="select select-sm w-full"
               >
-                <option value="set">Set</option>
-                <option value="variable">Variable</option>
+                <option value="set">{amountTypeLabels.set}</option>
+                <option value="variable">{amountTypeLabels.variable}</option>
               </select>
             </label></fieldset>
 
@@ -176,10 +184,10 @@ export function RecurringForm({ onClose, initialItem, titleId = "entry-dialog-ti
                 onChange={(event) => setForm((current) => ({ ...current, recurrence: event.target.value as Recurrence }))}
                 className="select select-sm w-full"
               >
-                <option value="monthly">Monthly</option>
-                <option value="biweekly">Every other week</option>
-                <option value="weekly">Weekly</option>
-                <option value="one-time">One-time</option>
+                <option value="monthly">{recurrenceLabels["monthly"]}</option>
+                <option value="biweekly">{recurrenceLabels["biweekly"]}</option>
+                <option value="weekly">{recurrenceLabels["weekly"]}</option>
+                <option value="one-time">{recurrenceLabels["one-time"]}</option>
               </select>
             </label></fieldset>
 
